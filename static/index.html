@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手写数字识别演示 v2.0</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>手写数字识别演示</h1>
+            <div class="header-badge" id="classifierBadge">
+                <span class="badge-icon">🤖</span>
+                <span class="badge-text">检测中...</span>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="drawing-section">
+                <h2>绘制数字</h2>
+                <div class="canvas-wrapper">
+                    <canvas id="drawingCanvas" width="280" height="280"></canvas>
+                    <div class="canvas-grid" id="gridOverlay"></div>
+                </div>
+                
+                <div class="tool-bar">
+                    <div class="brush-size">
+                        <label>画笔大小:</label>
+                        <input type="range" id="brushSize" min="5" max="30" value="15">
+                        <span id="brushSizeValue">15</span>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="clearBtn" class="btn btn-secondary">
+                        <span>🗑️</span> 清除
+                    </button>
+                    <button id="undoBtn" class="btn btn-secondary">
+                        <span>↩️</span> 撤销
+                    </button>
+                    <button id="recognizeBtn" class="btn btn-primary">
+                        <span>🔍</span> 识别数字
+                    </button>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <h2>识别结果</h2>
+                <div class="result-display" id="resultDisplay">
+                    <div class="placeholder">
+                        <div class="placeholder-icon">✏️</div>
+                        <p>请在左侧画布上书写数字<br>然后点击"识别数字"按钮</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-section" id="statsSection">
+            <div class="stats-header">
+                <h2>📊 识别统计</h2>
+                <button id="refreshStatsBtn" class="btn btn-small btn-secondary">
+                    🔄 刷新
+                </button>
+            </div>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-value" id="statTotal">-</div>
+                    <div class="stat-label">总识别次数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statLabeled">-</div>
+                    <div class="stat-label">已标注</div>
+                </div>
+                <div class="stat-card stat-accuracy">
+                    <div class="stat-value" id="statAccuracy">-</div>
+                    <div class="stat-label">正确率</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statCorrect">-</div>
+                    <div class="stat-label">正确 / 错误</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <div class="history-header">
+                <h2>📝 识别历史</h2>
+                <div class="history-actions">
+                    <button id="refreshHistoryBtn" class="btn btn-small btn-secondary">
+                        🔄 刷新
+                    </button>
+                    <button id="clearHistoryBtn" class="btn btn-small btn-danger">
+                        🗑️ 清空
+                    </button>
+                </div>
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="empty-history">
+                    暂无识别记录
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>📌 关于此演示 v2.0</h3>
+            <div class="info-content">
+                <p><strong>分类器支持:</strong></p>
+                <ul>
+                    <li><strong>ONNX 模式</strong>: 加载真实的 MNIST 模型进行推理（需放置模型文件）</li>
+                    <li><strong>Mock 模式</strong>: 基于规则的演示分类器（连通区域数量判断）</li>
+                </ul>
+                <p><strong>模型放置路径:</strong></p>
+                <ul>
+                    <li>项目根目录: <code>mnist_model.onnx</code></li>
+                    <li>或设置环境变量: <code>MNIST_MODEL_PATH</code></li>
+                </ul>
+                <p><strong>新功能:</strong> 笔迹回放、用户标注、正确率统计</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="detailModal" class="modal hidden">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>识别详情</h3>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p>正在识别中...</p>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
